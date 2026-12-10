@@ -36,7 +36,7 @@ import (
 )
 
 const (
-	Version  = "1.0.0"
+	Version  = "1.1.0"
 	RESTBase = "https://api.tick-stream.xyz/v1"
 	WSBase   = "wss://stream.tick-stream.xyz/v1"
 )
@@ -45,16 +45,18 @@ const (
 type Channel string
 
 const (
-	Ticks   Channel = "ticks"
-	Book    Channel = "book"
-	L3      Channel = "l3"
-	Options Channel = "options"
+	Ticks        Channel = "ticks"
+	Book         Channel = "book"
+	L3           Channel = "l3"
+	Options      Channel = "options"
+	OptionTrades Channel = "option_trades"
+	Flash        Channel = "flash"
 )
 
 // OptionRequests is the /v1/options/{request} family, ThetaData-backed.
 var OptionRequests = []string{
-	"eod", "greeks", "greeks_first_order", "greeks_history", "greeks_second_order",
-	"greeks_third_order", "ohlc", "oi", "quote", "trade", "trade_greeks", "trade_quote",
+	"at_time", "chain", "eod", "greeks", "greeks_history", "ohlc", "oi", "quote",
+	"root", "trade", "trade_greeks", "trade_quote",
 }
 
 // Error is what the API returned. Code is stable and worth branching on; Message is for
@@ -450,7 +452,7 @@ func (c *Client) Stream(ctx context.Context, channel Channel, symbols ...string)
 
 			if channel != Ticks && len(symbols) > 0 {
 				_ = conn.WriteJSON(map[string]any{
-					"action": "subscribe", "channel": string(channel), "symbols": upper(symbols),
+					"op": "subscribe", "channel": string(channel), "symbols": upper(symbols),
 				})
 			}
 
